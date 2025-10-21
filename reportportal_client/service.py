@@ -231,14 +231,13 @@ class ReportPortalService(object):
         Status can be one of the followings:
         (PASSED, FAILED, STOPPED, SKIPPED, RESETED, CANCELLED)
         """
-        data = {
-            "endTime": end_time,
-            "status": status
-        }
-        url = uri_join(self.base_url_v1, "launch", self.launch_id, "finish")
-        r = self.session.put(url=url, json=data, verify=self.verify_ssl)
-        logger.debug("finish_launch - ID: %s", self.launch_id)
-        return _get_msg(r)
+        self.end_time = end_time
+        if status is not None:
+            self.status = status
+    
+        # Store any additional keyword arguments
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     def start_test_item(self,
                         name,
