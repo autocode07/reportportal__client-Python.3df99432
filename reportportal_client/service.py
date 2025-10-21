@@ -131,14 +131,41 @@ def _get_messages(data):
     :param data: dict of datas
     :return list: Empty list or list of errors
     """
-    error_messages = []
-    for ret in data.get("responses", [data]):
-        if "errorCode" in ret:
-            error_messages.append(
-                "{0}: {1}".format(ret["errorCode"], ret.get("message"))
-            )
-
-    return error_messages
+    if not data or not isinstance(data, dict):
+        return []
+    
+    messages = []
+    
+    # Check for error_code field (common in Report Portal responses)
+    if "error_code" in data:
+        error_code = data["error_code"]
+        if error_code:
+            messages.append(str(error_code))
+    
+    # Check for message field
+    if "message" in data:
+        message = data["message"]
+        if message:
+            messages.append(str(message))
+    
+    # Check for errorCode field (alternative naming)
+    if "errorCode" in data:
+        error_code = data["errorCode"]
+        if error_code:
+            messages.append(str(error_code))
+    
+    # Check for errors array
+    if "errors" in data and isinstance(data["errors"], list):
+        for error in data["errors"]:
+            if isinstance(error, dict):
+                if "message" in error:
+                    messages.append(str(error["message"]))
+                elif "error" in error:
+                    messages.append(str(error["error"]))
+            else:
+                messages.append(str(error))
+    
+    return messages
 
 
 def uri_join(*uri_parts):
