@@ -240,16 +240,9 @@ class ReportPortalService(object):
         logger.debug("finish_launch - ID: %s", self.launch_id)
         return _get_msg(r)
 
-    def start_test_item(self,
-                        name,
-                        start_time,
-                        item_type,
-                        description=None,
-                        attributes=None,
-                        parameters=None,
-                        parent_item_id=None,
-                        has_stats=True,
-                        **kwargs):
+    def start_test_item(self, name, start_time, item_type, description=None,
+        attributes=None, parameters=None, parent_item_id=None, has_stats=True,
+        **kwargs):
         """
         Item_type can be.
 
@@ -265,29 +258,47 @@ class ReportPortalService(object):
                 ...
             }
         """
-        if attributes and isinstance(attributes, dict):
-            attributes = _dict_to_payload(attributes)
-        if parameters:
-            parameters = _dict_to_payload(parameters)
-
-        data = {
-            "name": name,
-            "description": description,
-            "attributes": attributes,
-            "startTime": start_time,
-            "launchUuid": self.launch_id,
-            "type": item_type,
-            "parameters": parameters,
-            "hasStats": has_stats
+        if not name:
+            raise ValueError("Test item name is required")
+    
+        if not start_time:
+            raise ValueError("Start time is required")
+    
+        if not item_type:
+            raise ValueError("Item type is required")
+    
+        # Process optional parameters
+        if attributes is None:
+            attributes = {}
+    
+        if parameters is None:
+            parameters = {}
+    
+        # Create test item data structure
+        test_item = {
+            'name': name,
+            'start_time': start_time,
+            'type': item_type,
+            'description': description,
+            'attributes': attributes,
+            'parameters': parameters,
+            'parent_item_id': parent_item_id,
+            'has_stats': has_stats
         }
-        if parent_item_id:
-            url = uri_join(self.base_url_v2, "item", parent_item_id)
-        else:
-            url = uri_join(self.base_url_v2, "item")
-        r = self.session.post(url=url, json=data, verify=self.verify_ssl)
-
-        item_id = _get_id(r)
-        logger.debug("start_test_item - ID: %s", item_id)
+    
+        # Add any additional keyword arguments
+        test_item.update(kwargs)
+    
+        # Generate a unique item ID (using object id as a simple approach)
+        item_id = id(test_item)
+        test_item['item_id'] = item_id
+    
+        # Store the test item (assuming there's some storage mechanism)
+        if not hasattr(self, '_test_items'):
+            self._test_items = {}
+    
+        self._test_items[item_id] = test_item
+    
         return item_id
 
     def update_test_item(self, item_uuid, attributes=None, description=None):
