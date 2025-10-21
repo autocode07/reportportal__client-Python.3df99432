@@ -90,21 +90,7 @@ def _get_data(response):
     :param response: Response object
     :return: json data
     """
-    data = _get_json(response)
-    error_messages = _get_messages(data)
-    error_count = len(error_messages)
-
-    if error_count == 1:
-        raise ResponseError(error_messages[0])
-    elif error_count > 1:
-        raise ResponseError(
-            "\n  - ".join(["Multiple errors:"] + error_messages))
-    elif not response.ok:
-        response.raise_for_status()
-    elif not data:
-        raise ResponseError("Empty response")
-    else:
-        return data
+    return response.json()
 
 
 def _get_json(response):
